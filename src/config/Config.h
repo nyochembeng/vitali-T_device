@@ -1,0 +1,62 @@
+#ifndef CONFIG_H
+#define CONFIG_H
+
+// Configuration constants for pregnancy monitoring system
+// All values are in SI units or clearly specified units where applicable
+
+// Device Identification
+#define DEVICE_ID "VT-001"          // Device ID (format: VT- followed by numbers)
+#define DEVICE_MODEL "Vitali-T_Pro" // Device model name
+#define FIRMWARE_VERSION "1.0.0"    // Firmware version (format: X.Y.Z)
+
+// Sampling Rates (Hz)
+#define ECG_SAMPLING_RATE 250 // ECG sampling rate for AD8232 (Hz)
+#define PPG_SAMPLING_RATE 100 // PPG sampling rate for MAX30100 (Hz)
+#define TEMP_SAMPLING_RATE 1  // Temperature sampling rate for LM35 (Hz)
+
+// Signal Processing
+#define ECG_BANDPASS_LOW 0.5    // ECG band-pass filter low cutoff (Hz)
+#define ECG_BANDPASS_HIGH 40.0  // ECG band-pass filter high cutoff (Hz)
+#define ECG_NOTCH_FREQ 50.0     // Notch filter frequency for powerline Nigeria (50 Hz)
+#define PPG_MOVING_AVG_WINDOW 5 // Moving average window size for PPG smoothing (samples)
+
+// Calibration Constants
+#define LM35_MV_PER_C 10.0  // LM35 sensitivity (mV/°C)
+#define LM35_OFFSET 0.0     // LM35 calibration offset (°C, adjust based on testing)
+#define ADC_VREF 3300       // ADC reference voltage (mV, ESP32 default at 3.3V)
+#define ADC_RESOLUTION 4096 // ADC resolution (12-bit)
+
+// Alert Thresholds
+#define FHR_MIN 110         // Minimum fetal heart rate (bpm)
+#define FHR_MAX 160         // Maximum fetal heart rate (bpm)
+#define MHR_MIN 60          // Minimum maternal heart rate (bpm)
+#define MHR_MAX 100         // Maximum maternal heart rate (bpm)
+#define SPO2_MIN 95         // Minimum SpO2 (%)
+#define TEMP_MIN 36.0       // Minimum body temperature (°C)
+#define TEMP_MAX 38.0       // Maximum body temperature (°C)
+#define SHOCK_INDEX_MAX 0.7 // Maximum shock index (HR/SBP)
+
+// BLE Settings
+#define BLE_DEVICE_NAME "Vitali-T"                                       // BLE advertising name
+#define BLE_SERVICE_UUID "4fafc201-1fb5-459e-8fcc-c5c9c331914b"          // Custom service UUID
+#define BLE_VITALS_CHAR_UUID "beb5483e-36e1-4688-b7f5-ea07361b26a8"      // Vitals characteristic UUID
+#define BLE_DEVICE_INFO_CHAR_UUID "d771e6a2-3e7b-4a1c-8b9b-4c4f1e1d3a8c" // Device info characteristic UUID
+#define BLE_STATUS_CHAR_UUID "e8c7d4f3-2a9c-4b3d-9e6a-5b5e2f2c4b9d"      // Status characteristic UUID
+#define BLE_UPDATE_INTERVAL 1000                                         // BLE notification interval for vitals (ms)
+#define BLE_STATUS_UPDATE_INTERVAL 5000                                  // BLE status update interval (ms)
+#define BLE_RSSI_THRESHOLD -80                                           // Minimum RSSI for stable connection (dBm)
+
+// Battery Monitoring
+#define BATTERY_VOLTAGE_MIN 3000    // Minimum battery voltage for low battery alert (mV)
+#define BATTERY_VOLTAGE_MAX 4200    // Maximum battery voltage (mV, fully charged 18650)
+#define BATTERY_READ_INTERVAL 60000 // Battery level check interval (ms)
+
+// Buzzer and LED
+#define BUZZER_ALERT_DURATION 200 // Buzzer alert duration (ms)
+#define LED_BLINK_FAST 100        // Fast LED blink interval (ms)
+#define LED_BLINK_SLOW 1000       // Slow LED blink interval (ms)
+
+// Button
+#define BUTTON_DEBOUNCE_MS 50 // Button debounce time (ms)
+
+#endif // CONFIG_H
