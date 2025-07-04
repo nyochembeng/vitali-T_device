@@ -44,7 +44,6 @@
 #define BLE_STATUS_CHAR_UUID "e8c7d4f3-2a9c-4b3d-9e6a-5b5e2f2c4b9d"      // Status characteristic UUID
 #define BLE_UPDATE_INTERVAL 1000                                         // BLE notification interval for vitals (ms)
 #define BLE_STATUS_UPDATE_INTERVAL 5000                                  // BLE status update interval (ms)
-#define BLE_RSSI_THRESHOLD -80                                           // Minimum RSSI for stable connection (dBm)
 
 // Battery Monitoring
 #define BATTERY_VOLTAGE_MIN 3000    // Minimum battery voltage for low battery alert (mV)

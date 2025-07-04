@@ -15,6 +15,8 @@ public:
     float readTemperature();                    // Read onboard temperature (°C)
     void enableInterrupt();                     // Enable FIFO almost full interrupt
     bool checkInterrupt();                      // Check if data-ready interrupt occurred
+    void setLEDVisibility(bool fingerDetected); // Control LED visibility for monitoring indication
+    bool isFingerDetected(uint32_t ir);         // Check if finger is detected based on IR signal
 
 private:
     MAX30105 sensor;    // SparkFun MAX3010x library object

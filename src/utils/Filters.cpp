@@ -9,7 +9,7 @@ Filters::Filters(float sampleRate)
     {
         bpState[i] = 0.0;
     }
-    for (uint8_t i = 0; i < 2; i++)
+    for (uint8_t i = 0; i < 4; i++) // Fixed: was 2, now 4 to match usage
     {
         notchState[i] = 0.0;
     }
@@ -19,7 +19,6 @@ float Filters::applyBandPass(float input)
 {
     // Simple 2nd-order IIR band-pass filter (0.5–40 Hz)
     // Coefficients calculated for 250 Hz sampling rate (ECG_SAMPLING_RATE)
-    // Placeholder: Tune coefficients for better performance
     const float a0 = 0.02008337, a1 = 0.0, a2 = -0.02008337;
     const float b1 = -1.56101808, b2 = 0.64135154;
 
@@ -38,7 +37,6 @@ float Filters::applyNotch(float input)
 {
     // Simple 2nd-order IIR notch filter (50 Hz)
     // Coefficients calculated for 250 Hz sampling rate
-    // Placeholder: Tune for 50 Hz in Nigeria
     const float a0 = 0.95241398, a1 = -1.80984807, a2 = 0.95241398;
     const float b1 = -1.80984807, b2 = 0.90482796;
 

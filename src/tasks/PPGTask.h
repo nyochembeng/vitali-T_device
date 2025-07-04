@@ -18,11 +18,11 @@ public:
     uint32_t getLastPulseTime(); // Get timestamp of last pulse wave (ms)
 
 private:
-    static void taskWrapper(void *param);           // FreeRTOS task entry point
-    void run();                                     // Main task loop
-    void processSample(uint32_t red, uint32_t ir);  // Process PPG sample
-    bool detectPulseWave(uint32_t ir);              // Detect pulse wave foot
-    float calculateSpO2(uint32_t red, uint32_t ir); // Calculate SpO2
+    static void taskWrapper(void *param);                           // FreeRTOS task entry point
+    void run();                                                     // Main task loop
+    void processSample(uint32_t red, uint32_t ir, Filters &filter); // Process PPG sample
+    bool detectPulseWave(uint32_t ir);                              // Detect pulse wave foot
+    float calculateSpO2(uint32_t red, uint32_t ir);                 // Calculate SpO2
 
     MAX30100Driver &ppgDriver;                // Reference to MAX30100 driver
     TaskHandle_t taskHandle;                  // FreeRTOS task handle

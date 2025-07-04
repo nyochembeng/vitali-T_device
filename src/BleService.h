@@ -42,9 +42,10 @@ private:
     BLECharacteristic *pStatusChar;     // Status characteristic
     TaskHandle_t taskHandle;            // FreeRTOS task handle
     bool isRunning;                     // Task running status
-    bool isConnected;                   // BLE connection status
-    String status;                      // Device status (ready, connecting, connected, disconnected)
-    int rssi;                           // RSSI (dBm)
+    String status;
+
+public:
+    bool isConnected; // BLE connection status
 };
 
 #endif // BLE_SERVICE_H

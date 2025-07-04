@@ -17,10 +17,11 @@ public:
     uint32_t getLastRPeakTime(); // Get timestamp of last R-peak (ms)
 
 private:
-    static void taskWrapper(void *param); // FreeRTOS task entry point
-    void run();                           // Main task loop
-    void processSample(float voltage);    // Process each ECG sample
-    bool detectRPeak(float voltage);      // Detect R-peak in ECG signal
+    static void taskWrapper(void *param);                        // FreeRTOS task entry point
+    void run();                                                  // Main task loop
+    void processSample(float filteredVoltage, float rawVoltage); // Process each ECG sample with signal separation
+    bool detectRPeak(float voltage, bool isFHR);                 // Detect R-peak in separated signals
+    void updateHeartRate(bool isFHR);                            // Update heart rate for FHR or MHR
 
     AD8232Driver &ecgDriver; // Reference to ECG driver
     TaskHandle_t taskHandle; // FreeRTOS task handle
