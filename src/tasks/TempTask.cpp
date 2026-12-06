@@ -1,4 +1,4 @@
-#include "./TempTask.h"
+#include "TempTask.h"
 
 TempTask::TempTask(LM35Driver &driver)
     : tempDriver(driver), taskHandle(nullptr), temperature(0.0),

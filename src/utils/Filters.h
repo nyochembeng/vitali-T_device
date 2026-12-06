@@ -15,7 +15,7 @@ public:
 private:
     float sampleRate;     // Sampling rate (Hz)
     float bpState[4];     // Band-pass filter state (2nd order, 2 stages)
-    float notchState[2];  // Notch filter state (2nd order)
+    float notchState[4];  // Notch filter state (2nd order)
     float *maBuffer;      // Moving average buffer (dynamic)
     uint8_t maIndex;      // Current index in moving average buffer
     uint8_t maWindowSize; // Moving average window size

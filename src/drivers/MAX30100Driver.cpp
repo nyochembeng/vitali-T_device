@@ -1,93 +1,100 @@
 #include "MAX30100Driver.h"
+#include <Wire.h>
 
-MAX30100Driver::MAX30100Driver() : isInitialized(false) {}
+// Static instance for callback
+MAX30100Driver *MAX30100Driver::instance = nullptr;
+
+MAX30100Driver::MAX30100Driver()
+    : isInitialized(false), lastPulseTime(0)
+{
+    instance = this;
+}
 
 bool MAX30100Driver::begin()
 {
+    Serial.println("=== Initializing MAX30100 Driver ===");
+
     // Initialize I2C with specified pins
     Wire.begin(MAX30100_SDA_PIN, MAX30100_SCL_PIN);
-    Serial.println("MAX30100Driver: Initializing I2C...");
 
-    // Initialize MAX30100 sensor
-    if (!sensor.begin(Wire, I2C_SPEED_FAST))
+    // Initialize MAX30100 sensor for raw data access
+    if (!sensor.begin())
     {
-        Serial.println("MAX30100Driver: Failed to initialize sensor");
-        return false; // Failed to initialize
+        Serial.println("❌ MAX30100 sensor initialization failed");
+        return false;
     }
 
-    // Configure sensor
-    sensor.setup(0x1F);                // 6.4mA LED current, 411us pulse width, 100 samples/s
-    sensor.setSampleRate(100);         // Match PPG_SAMPLING_RATE (100 Hz)
-    sensor.setPulseAmplitudeRed(0x1F); // 6.4mA for red LED
-    sensor.setPulseAmplitudeIR(0x1F);  // 6.4mA for IR LED
-    sensor.enableDIETEMPRDY();         // Enable temperature interrupt
+    // Configure MAX30100 sensor
+    sensor.setMode(MAX30100_MODE_SPO2_HR);
+    sensor.setLedsCurrent(MAX30100_LED_CURR_24MA, MAX30100_LED_CURR_24MA);
+    sensor.setLedsPulseWidth(MAX30100_SPC_PW_1600US_16BITS);
+    sensor.setSamplingRate(MAX30100_SAMPRATE_100HZ);
 
-    // Configure interrupt pin
-    pinMode(MAX30100_INT_PIN, INPUT);
+    // Initialize PulseOximeter for SpO2 calculation
+    if (!pox.begin())
+    {
+        Serial.println("❌ PulseOximeter initialization failed");
+        return false;
+    }
+
+    // Set up beat detection callback
+    pox.setOnBeatDetectedCallback(onBeatDetected);
 
     isInitialized = true;
-    Serial.println("MAX30100Driver: Initialized successfully");
-    Serial.println("MAX30100Driver: Red LED=6.4mA, IR LED=6.4mA, Sample Rate=100Hz");
+    Serial.println("✅ MAX30100 Driver initialized");
+    Serial.println("   Raw data access: MAX30100 class");
+    Serial.println("   SpO2 calculation: PulseOximeter class");
+
     return true;
+}
+
+void MAX30100Driver::update()
+{
+    if (!isInitialized)
+        return;
+
+    // Update both sensor and pulse oximeter
+    sensor.update();
+    pox.update();
 }
 
 bool MAX30100Driver::readData(uint32_t &red, uint32_t &ir)
 {
     if (!isInitialized)
-    {
-        Serial.println("MAX30100Driver: Error - Not initialized");
         return false;
-    }
 
-    // Check if data is available
-    if (sensor.available())
+    // Update sensor
+    sensor.update();
+
+    // Get raw values from MAX30100 sensor
+    uint16_t rawRed, rawIR;
+    if (sensor.getRawValues(&rawIR, &rawRed))
     {
-        red = sensor.getRed();
-        ir = sensor.getIR();
-        sensor.nextSample(); // Clear sample from FIFO
+        red = rawRed;
+        ir = rawIR;
 
-        Serial.print("MAX30100Driver: Red=");
+        Serial.print("MAX30100: Red=");
         Serial.print(red);
         Serial.print(", IR=");
         Serial.println(ir);
 
         return true;
     }
+
     return false;
 }
 
-float MAX30100Driver::readTemperature()
+float MAX30100Driver::getSpO2()
 {
     if (!isInitialized)
-    {
-        Serial.println("MAX30100Driver: Error - Not initialized for temperature");
         return 0.0;
-    }
 
-    float temp = sensor.readTemperature();
-    Serial.print("MAX30100Driver: Internal Temperature=");
-    Serial.print(temp, 2);
-    Serial.println("°C");
-
-    return temp;
+    return pox.getSpO2();
 }
 
-void MAX30100Driver::enableInterrupt()
+uint32_t MAX30100Driver::getLastPulseTime()
 {
-    if (isInitialized)
-    {
-        sensor.enableAFULL(); // Enable interrupt when FIFO is almost full
-        Serial.println("MAX30100Driver: FIFO interrupt enabled");
-    }
-}
-
-bool MAX30100Driver::checkInterrupt()
-{
-    if (!isInitialized)
-    {
-        return false;
-    }
-    return digitalRead(MAX30100_INT_PIN) == LOW; // Active low interrupt
+    return lastPulseTime;
 }
 
 void MAX30100Driver::setLEDVisibility(bool fingerDetected)
@@ -97,23 +104,31 @@ void MAX30100Driver::setLEDVisibility(bool fingerDetected)
 
     if (fingerDetected)
     {
-        // Make LEDs more visible during monitoring
-        sensor.setPulseAmplitudeRed(0x3F); // Increase to 12.5mA
-        sensor.setPulseAmplitudeIR(0x3F);  // Increase to 12.5mA
-        Serial.println("MAX30100Driver: LEDs set to high visibility (monitoring active)");
+        // Increase LED current for better visibility during monitoring
+        sensor.setLedsCurrent(MAX30100_LED_CURR_50MA, MAX30100_LED_CURR_50MA);
+        pox.setIRLedCurrent(MAX30100_LED_CURR_50MA);
+        Serial.println("MAX30100: LEDs set to high visibility");
     }
     else
     {
-        // Normal LED levels
-        sensor.setPulseAmplitudeRed(0x1F); // 6.4mA
-        sensor.setPulseAmplitudeIR(0x1F);  // 6.4mA
-        Serial.println("MAX30100Driver: LEDs set to normal levels");
+        // Normal LED current
+        sensor.setLedsCurrent(MAX30100_LED_CURR_24MA, MAX30100_LED_CURR_24MA);
+        pox.setIRLedCurrent(MAX30100_LED_CURR_24MA);
     }
 }
 
 bool MAX30100Driver::isFingerDetected(uint32_t ir)
 {
     // Finger detection based on IR signal strength
-    const uint32_t FINGER_THRESHOLD = 50000; // Adjust based on testing
+    const uint32_t FINGER_THRESHOLD = 10000; // Adjust based on testing
     return (ir > FINGER_THRESHOLD);
+}
+
+void MAX30100Driver::onBeatDetected()
+{
+    if (instance)
+    {
+        instance->lastPulseTime = millis();
+        Serial.println("💓 Pulse detected");
+    }
 }
